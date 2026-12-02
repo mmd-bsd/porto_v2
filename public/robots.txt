@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mohamadbaghersad.com/sitemap.xml
+Sitemap: https://www.baghersad.ir/sitemap.xml

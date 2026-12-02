@@ -1,7 +1,7 @@
 export const site = {
   name: 'Mohammad Baghersad',
   title: 'Robotics & Embedded Systems Engineer',
-  url: 'https://mohamadbaghersad.com',
+  url: 'https://www.baghersad.ir',
   email: 'robotmb@gmail.com',
   phone: '+98-9136399987',
   phoneHref: 'tel:+989136399987',
