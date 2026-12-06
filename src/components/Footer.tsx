@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Button, Toolbar } from 'glisse';
 import { Github, Linkedin, Mail, ArrowUp, Phone, MessageSquare, Check, DownloadCloud } from 'lucide-react';
 import { site } from '../config/site';
@@ -54,21 +54,38 @@ const Footer = () => {
             <span className="sr-only" role="status" aria-live="polite">
               {emailCopied ? 'Email copied to clipboard' : ''}
             </span>
-            <div className="space-y-2">
-              <div className="text-[10px] font-mono tracking-widest uppercase text-accent">
-                EMAIL
+            <button
+              type="button"
+              onClick={copyEmail}
+              className="flex w-full items-center gap-4 group cursor-pointer text-left"
+              aria-label={emailCopied ? 'Email copied' : 'Copy email address'}
+            >
+              <div className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center group-hover:bg-brand-purple group-hover:border-brand-purple transition-all duration-300">
+                {emailCopied
+                  ? <Check size={20} className="text-emerald-400 group-hover:text-white transition-colors" />
+                  : <Mail size={20} className="group-hover:text-white transition-colors" />}
               </div>
-              <Button
-                variant="glass"
-                size="lg"
-                onClick={copyEmail}
-                icon={emailCopied ? <Check className="text-emerald-400" /> : <Mail />}
-                aria-label={emailCopied ? 'Email copied' : `Copy email: ${site.email}`}
-                className="w-full"
-              >
-                {emailCopied ? 'Copied to clipboard' : site.email}
-              </Button>
-            </div>
+              <div>
+                <div className="text-[10px] font-mono tracking-widest uppercase text-accent">
+                  EMAIL
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium text-white font-sans">{site.email}</span>
+                  <AnimatePresence>
+                    {emailCopied && (
+                      <motion.span
+                        initial={{ opacity: 0, x: -6 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -6 }}
+                        className="whitespace-nowrap rounded-md bg-brand-purple px-2 py-0.5 text-[10px] font-semibold text-white"
+                      >
+                        Copied!
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </div>
+            </button>
             <a href={site.phoneHref} className="flex items-center gap-4 group cursor-pointer">
               <div className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center group-hover:bg-brand-purple group-hover:border-brand-purple transition-all duration-300">
                 <Phone size={20} className="group-hover:text-white transition-colors" />
