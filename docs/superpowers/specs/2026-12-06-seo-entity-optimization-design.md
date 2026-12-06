@@ -48,8 +48,9 @@ Search intent to target:
 
 ### A. Prerender the real app (SSR) + hydrate — chosen
 
-Render the existing React tree to HTML at build time with `renderToPipeableStream` and
-`onAllReady`, inject into `dist/index.html`, then `hydrateRoot` on the client.
+Render the existing React tree to HTML at build time with React's synchronous
+`renderToString` (the home page is fully eager, so no Suspense streaming is needed),
+inject into `dist/index.html`, then `hydrateRoot` on the client.
 
 Pros: single source of truth, no duplicated content, real HTML for crawlers, better LCP/CLS.
 Cons: build pipeline change, theme refactor to avoid hydration mismatch, above-the-fold
@@ -73,7 +74,10 @@ Does not solve the empty-HTML/indexation problem.
 New files:
 
 - `src/entry-server.tsx` — renders `<App />` wrapped in `<MotionConfig reducedMotion="user">`
-  through `renderToPipeableStream`, waits for `onAllReady`, returns the full HTML string.
+  through `renderToString` and returns the HTML string. A synchronous renderer is deliberate:
+  Cloudflare's Workers build auto-configures `@cloudflare/vite-plugin`, which externalizes
+  Node built-ins, so the SSR entry must not import `node:stream` or use
+  `renderToPipeableStream`.
 - `scripts/prerender.mjs` — reads `dist/index.html`, injects the rendered HTML into
   `<div id="root">…</div>`, writes the file back, deletes `dist-ssr/`.
 
@@ -241,6 +245,7 @@ Off-page entity checklist (user actions):
 | Risk | Mitigation |
 |------|------------|
 | Framer Motion SSR/hydration mismatch | Verify locally; `initial={false}` on hero wrapper; fallback to approach B |
+| Cloudflare Workers build externalizes Node built-ins | SSR entry uses `renderToString`; no `node:*` imports in `src/entry-server.tsx` |
 | SSR asset URLs differ from client hashes | Compare built HTML with `dist/assets`; enable `build.manifest` and map if needed |
 | Theme state mismatch | Inline pre-paint script + CSS-driven icons; theme no longer affects markup |
 | Bundle growth from eager sections | Sections are small; framer-motion stays in its own chunk; `ProjectDetail` stays lazy |

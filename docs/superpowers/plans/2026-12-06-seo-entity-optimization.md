@@ -212,45 +212,28 @@ Co-Authored-By: Claude Code <noreply@anthropic.com>"
 
 **Interfaces:**
 - Consumes: `App` default export from `src/App.tsx`.
-- Produces: `render(): Promise<string>` exported from `src/entry-server.tsx`; `npm run build` writes a `dist/index.html` whose `#root` contains the full page.
+- Produces: `render(): string` exported from `src/entry-server.tsx`; `npm run build` writes a `dist/index.html` whose `#root` contains the full page.
 
 - [ ] **Step 1: Create `src/entry-server.tsx`**
 
 ```tsx
-import { PassThrough } from 'node:stream';
-import { renderToPipeableStream } from 'react-dom/server';
+import { renderToString } from 'react-dom/server';
 import { MotionConfig } from 'framer-motion';
 import App from './App';
 
-export function render(): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const chunks: string[] = [];
-    const stream = new PassThrough();
-
-    stream.setEncoding('utf8');
-    stream.on('data', (chunk: string) => chunks.push(chunk));
-    stream.on('end', () => resolve(chunks.join('')));
-    stream.on('error', reject);
-
-    const { pipe } = renderToPipeableStream(
-      <MotionConfig reducedMotion="user">
-        <App />
-      </MotionConfig>,
-      {
-        onAllReady() {
-          pipe(stream);
-        },
-        onShellError(error) {
-          reject(error);
-        },
-        onError(error) {
-          console.error('SSR render error:', error);
-        },
-      },
-    );
-  });
+export function render(): string {
+  return renderToString(
+    <MotionConfig reducedMotion="user">
+      <App />
+    </MotionConfig>,
+  );
 }
 ```
+
+Do **not** import `node:stream` or use `renderToPipeableStream` here. Cloudflare's Workers
+build auto-configures `@cloudflare/vite-plugin`, which externalizes Node built-ins and fails
+the SSR build with `"PassThrough" is not exported by "__vite-browser-external"`. The home
+page is fully eager, so the synchronous renderer is sufficient.
 
 - [ ] **Step 2: Create `scripts/prerender.mjs`**
 
@@ -319,7 +302,7 @@ Expected:
 - `Prerendered <N> bytes into dist/index.html`.
 - No `dist-ssr/` folder remains.
 
-If the SSR build fails because Framer Motion needs a browser global, stop and report the exact error; do not patch around it blindly. The fallback design (static shell) is in the spec.
+If the SSR build fails because a Node built-in is externalized (for example `node:stream`) or Framer Motion needs a browser global, stop and report the exact error; do not patch around it blindly. The fallback design (static shell) is in the spec.
 
 - [ ] **Step 6: Verify the raw HTML contains real content**
 
