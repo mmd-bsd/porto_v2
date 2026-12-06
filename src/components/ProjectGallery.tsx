@@ -49,8 +49,8 @@ const ProjectCard: FC<{
           </span>
         </div>
 
-        <h3 className="mb-2 text-base font-bold leading-snug text-white transition-colors group-hover:text-brand-purple-light sm:text-lg">
-          <a href={`/projects/${project.slug}`} onClick={handleOpen} className="line-clamp-2 block hover:text-brand-purple-light">
+        <h3 className="mb-2 text-[11px] font-bold leading-snug text-white transition-colors group-hover:text-brand-purple-light sm:text-lg">
+          <a href={`/projects/${project.slug}`} onClick={handleOpen} className="line-clamp-1 hover:text-brand-purple-light sm:line-clamp-2">
             {project.title}
           </a>
         </h3>
@@ -69,13 +69,13 @@ const ProjectCard: FC<{
           ))}
         </div>
 
-        <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/10 pt-3">
+        <div className="mt-auto flex items-center justify-end gap-2 border-t border-white/10 pt-3 sm:justify-between">
           <a
             href={project.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Open ${project.title} on GitHub`}
-            className="inline-flex items-center gap-1.5 text-xs text-brand-silver/80 transition-colors hover:text-white"
+            className="hidden items-center gap-1.5 text-xs text-brand-silver/80 transition-colors hover:text-white sm:inline-flex"
           >
             <Github size={14} />
             <span className="hidden xl:inline">GitHub</span>
@@ -86,7 +86,7 @@ const ProjectCard: FC<{
             aria-label={`View ${project.title}`}
             className="btn-glass btn-glass-sm"
           >
-            <span className="sm:hidden">View</span>
+            <span className="sm:hidden">More</span>
             <span className="hidden sm:inline">View Details</span>
             <ExternalLink size={14} />
           </a>
