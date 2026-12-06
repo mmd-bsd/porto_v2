@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { motion } from 'framer-motion';
-import { Button, Glass, Sheet, Toolbar } from 'glisse';
+import { Button, Glass, Menu as NavMenu, Sheet, Toolbar } from 'glisse';
 import {
   Check,
   ChevronRight,
@@ -8,7 +8,7 @@ import {
   Github,
   Linkedin,
   Mail,
-  Menu,
+  Menu as MenuIcon,
   Moon,
   Sun,
 } from 'lucide-react';
@@ -64,9 +64,17 @@ const Header = ({ onThemeToggle, isProject }: { onThemeToggle: () => void; isPro
     }, 900);
   };
 
-  const handleNavClick = (id: string) => {
+  const navigateToSection = (id: string) => {
     setActiveSection(id);
     holdActiveOverride();
+
+    if (isProject) {
+      window.location.assign(`/#${id}`);
+      return;
+    }
+
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.history.replaceState(null, '', `/#${id}`);
   };
 
   const handleMobileNavClick = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -168,7 +176,7 @@ const Header = ({ onThemeToggle, isProject }: { onThemeToggle: () => void; isPro
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
         <a href="/" onClick={handleHomeClick} className="shrink-0" aria-label="Mohammad Baghersad — home">
-          <Glass className="flex items-center gap-3 px-2 py-1.5 pr-4" style={{ borderRadius: 999 }}>
+          <Glass className="flex items-center gap-3 px-2 py-1.5 sm:pr-4" style={{ borderRadius: 999 }}>
             <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-brand-purple-light/30 bg-brand-purple glow-purple">
               <img src={profileImg} alt={site.name} className="h-full w-full object-cover" />
             </div>
@@ -179,50 +187,40 @@ const Header = ({ onThemeToggle, isProject }: { onThemeToggle: () => void; isPro
           </Glass>
         </a>
 
-        <Glass className="hidden p-1 lg:block" style={{ borderRadius: 999 }}>
-          <nav
-            className="flex items-center gap-1 text-[11px] font-semibold tracking-[0.18em] text-brand-silver/60"
-            aria-label="Main navigation"
-          >
-            {navItems.map((item) => {
-              const active = activeSection === item.id;
-              return (
-                <a
-                  key={item.id}
-                  href={`/#${item.id}`}
-                  onClick={() => handleNavClick(item.id)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`relative isolate rounded-full px-3.5 py-1.5 transition-colors ${
-                    active ? 'text-white' : 'hover:text-white'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="nav-active-pill"
-                      className="absolute inset-0 -z-10 rounded-full border border-brand-purple-light/20 bg-brand-purple/25"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+        <div className="flex items-center gap-2">
+          <div className="hidden lg:flex">{renderActions()}</div>
+
+          <div className="hidden lg:block">
+            <NavMenu
+              aria-label="Navigation"
+              icon={<MenuIcon />}
+              align="end"
+              items={navItems.map((item) => ({
+                label: (
+                  <span className="flex items-center gap-2">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        activeSection === item.id ? 'bg-brand-purple-light' : 'bg-transparent'
+                      }`}
                     />
-                  )}
-                  <span className="relative z-10">{item.label}</span>
-                </a>
-              );
-            })}
-          </nav>
-        </Glass>
+                    {item.label}
+                  </span>
+                ),
+                onSelect: () => navigateToSection(item.id),
+              }))}
+            />
+          </div>
 
-        <div className="hidden items-center gap-2 lg:flex">
-          {renderActions()}
-        </div>
-
-        <div className="lg:hidden">
-          <Button
-            variant="glass"
-            size="lg"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Open navigation"
-            aria-expanded={menuOpen}
-            icon={<Menu />}
-          />
+          <div className="lg:hidden">
+            <Button
+              variant="glass"
+              size="lg"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open navigation"
+              aria-expanded={menuOpen}
+              icon={<MenuIcon />}
+            />
+          </div>
         </div>
       </div>
 

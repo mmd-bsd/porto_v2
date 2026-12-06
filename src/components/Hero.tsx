@@ -63,9 +63,6 @@ const Hero = () => {
           {/* --- Name + Photo row --- */}
           <div className="flex flex-col lg:flex-row justify-between items-center lg:items-end gap-10 mb-10 w-full pointer-events-none">
             <div className="flex flex-col items-center lg:items-start text-center lg:text-left pointer-events-none">
-              <div className="mb-4 font-mono text-[10px] uppercase tracking-[0.35em] text-brand-purple-light">
-                01 / PROFILE
-              </div>
               <h1 className="text-[2.7rem] md:text-[4rem] lg:text-[5.4rem] font-bold tracking-tighter text-white leading-[0.9]">
                 MOHAMMAD
                 <br />

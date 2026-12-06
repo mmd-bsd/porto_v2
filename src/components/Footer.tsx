@@ -48,7 +48,6 @@ const Footer = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <div className="text-brand-purple-light font-mono text-xs tracking-widest uppercase mb-2">05 / CONTACT</div>
             <h2 className="text-4xl font-bold text-white mb-8 tracking-tight">Stay Connected</h2>
 
             <div className="space-y-6">

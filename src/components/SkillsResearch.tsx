@@ -133,8 +133,7 @@ const SkillsResearch = () => {
             viewport={{ once: true }}
             className="mb-10 max-w-2xl lg:mb-14"
           >
-            <div className="font-mono text-xs uppercase tracking-[0.3em] text-brand-purple-light">03 / CAPABILITIES</div>
-            <h2 className="mt-3 text-4xl font-bold tracking-tight text-white md:text-5xl">Technical Core</h2>
+            <h2 className="text-4xl font-bold tracking-tight text-white md:text-5xl">Technical Core</h2>
           </motion.div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-6">
@@ -170,7 +169,6 @@ const SkillsResearch = () => {
         {/* Education Section */}
         <div id="education" className="pt-24 border-t border-white/5">
           <div className="mb-14">
-            <div className="text-brand-purple-light font-mono text-xs tracking-widest uppercase mb-2">04 / EDUCATION</div>
             <h2 className="text-4xl md:text-5xl font-bold text-white tracking-tight">Academic Background</h2>
           </div>
 

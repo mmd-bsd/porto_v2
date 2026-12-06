@@ -102,7 +102,6 @@ const ProjectGallery = ({ onProjectSelect }: { onProjectSelect: (id: number, slu
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between mb-10">
           <div>
-            <div className="text-brand-purple-light font-mono text-xs tracking-widest uppercase mb-2">02 / FEATURED WORK</div>
             <h2 className="text-4xl md:text-5xl font-bold text-white tracking-tight">Engineering Portfolio</h2>
           </div>
           <p className="max-w-xl text-sm text-brand-silver/60 leading-relaxed">
