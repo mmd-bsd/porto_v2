@@ -231,7 +231,7 @@ const Header = ({ onThemeToggle, isProject }: { onThemeToggle: () => void; isPro
       <Sheet
         open={menuOpen}
         onOpenChange={setMenuOpen}
-        title="Navigation"
+        title="Menu"
         closeButton
         fullWidth
       >

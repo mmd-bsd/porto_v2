@@ -55,9 +55,11 @@ const ProjectCard: FC<{
           </a>
         </h3>
 
-        <p className="mb-3 line-clamp-2 min-h-[2.25rem] text-xs leading-relaxed text-brand-silver/70 sm:min-h-[2.5rem] sm:text-sm">
-          {project.shortDescription}
-        </p>
+        <div className="mb-3 hidden sm:block">
+          <p className="line-clamp-2 min-h-[2.5rem] text-sm leading-relaxed text-brand-silver/70">
+            {project.shortDescription}
+          </p>
+        </div>
 
         <div className="mb-3 hidden flex-wrap gap-1.5 lg:flex">
           {project.tags.slice(0, 3).map((tag) => (
