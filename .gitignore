@@ -10,3 +10,6 @@ coverage/
 # Editor / local agent config
 .claude/
 .cursor/
+
+# SSR prerender build output
+dist-ssr/
