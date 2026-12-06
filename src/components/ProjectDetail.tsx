@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
-import { ArrowLeft, Github, ExternalLink } from 'lucide-react';
+import { Button, Glass } from 'glisse';
+import { ArrowLeft, Github } from 'lucide-react';
 import { ProjectData } from '../data/projects';
 
 interface ProjectDetailProps {
@@ -21,12 +22,14 @@ const ProjectDetail = ({ project, onBack }: ProjectDetailProps) => {
           transition={{ duration: 0.6 }}
           className="mb-10"
         >
-          <button
+          <Button
+            variant="glass"
+            size="sm"
             onClick={onBack}
-            className="inline-flex items-center gap-2 text-sm text-brand-silver/70 hover:text-white transition-colors"
+            icon={<ArrowLeft size={16} />}
           >
-            <ArrowLeft size={16} /> Back to Projects
-          </button>
+            Back to Projects
+          </Button>
           <div className="mt-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <div className="text-brand-purple-light uppercase tracking-[0.35em] text-[10px] font-mono mb-3">Project Detail</div>
@@ -76,59 +79,61 @@ const ProjectDetail = ({ project, onBack }: ProjectDetailProps) => {
             transition={{ duration: 0.6, delay: 0.15 }}
             className="space-y-8"
           >
-            <div className="glass-card p-8">
-              <h2 className="text-2xl font-bold text-white mb-4">Technical Explanation</h2>
-              <p className="text-brand-silver/70 leading-relaxed">{project.technical}</p>
-            </div>
+            <Glass style={{ borderRadius: 28 }}>
+              <section className="p-8">
+                <h2 className="text-2xl font-bold text-white mb-4">Technical Explanation</h2>
+                <p className="text-brand-silver/70 leading-relaxed">{project.technical}</p>
+              </section>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="glass-card p-6">
-                <h3 className="text-lg font-semibold text-white mb-3">Hardware Used</h3>
-                <ul className="space-y-3 text-sm text-brand-silver/70">
-                  {project.hardware.map(item => (
-                    <li key={item} className="flex items-start gap-3">
+              <section className="grid grid-cols-1 gap-6 border-t border-white/10 p-8 sm:grid-cols-2">
+                <div>
+                  <h3 className="text-lg font-semibold text-white mb-3">Hardware Used</h3>
+                  <ul className="space-y-3 text-sm text-brand-silver/70">
+                    {project.hardware.map(item => (
+                      <li key={item} className="flex items-start gap-3">
+                        <span className="mt-1 w-2 h-2 rounded-full bg-brand-purple-light" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-white mb-3">Software Used</h3>
+                  <ul className="space-y-3 text-sm text-brand-silver/70">
+                    {project.software.map(item => (
+                      <li key={item} className="flex items-start gap-3">
+                        <span className="mt-1 w-2 h-2 rounded-full bg-brand-purple-light" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </section>
+
+              <section className="border-t border-white/10 p-8">
+                <h3 className="text-lg font-semibold text-white mb-4">Challenges &amp; Solutions</h3>
+                <ul className="space-y-4 text-brand-silver/70 text-sm">
+                  {project.challenges.map(point => (
+                    <li key={point} className="flex gap-3">
                       <span className="mt-1 w-2 h-2 rounded-full bg-brand-purple-light" />
-                      {item}
+                      {point}
                     </li>
                   ))}
                 </ul>
-              </div>
-              <div className="glass-card p-6">
-                <h3 className="text-lg font-semibold text-white mb-3">Software Used</h3>
-                <ul className="space-y-3 text-sm text-brand-silver/70">
-                  {project.software.map(item => (
-                    <li key={item} className="flex items-start gap-3">
+              </section>
+
+              <section className="border-t border-white/10 p-8">
+                <h3 className="text-lg font-semibold text-white mb-4">Results</h3>
+                <ul className="space-y-4 text-brand-silver/70 text-sm">
+                  {project.results.map(point => (
+                    <li key={point} className="flex gap-3">
                       <span className="mt-1 w-2 h-2 rounded-full bg-brand-purple-light" />
-                      {item}
+                      {point}
                     </li>
                   ))}
                 </ul>
-              </div>
-            </div>
-
-            <div className="glass-card p-8">
-              <h3 className="text-lg font-semibold text-white mb-4">Challenges & Solutions</h3>
-              <ul className="space-y-4 text-brand-silver/70 text-sm">
-                {project.challenges.map(point => (
-                  <li key={point} className="flex gap-3">
-                    <span className="mt-1 w-2 h-2 rounded-full bg-brand-purple-light" />
-                    {point}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="glass-card p-8">
-              <h3 className="text-lg font-semibold text-white mb-4">Results</h3>
-              <ul className="space-y-4 text-brand-silver/70 text-sm">
-                {project.results.map(point => (
-                  <li key={point} className="flex gap-3">
-                    <span className="mt-1 w-2 h-2 rounded-full bg-brand-purple-light" />
-                    {point}
-                  </li>
-                ))}
-              </ul>
-            </div>
+              </section>
+            </Glass>
 
             <div className="flex flex-col sm:flex-row gap-4">
               <a
@@ -139,12 +144,15 @@ const ProjectDetail = ({ project, onBack }: ProjectDetailProps) => {
               >
                 <Github size={18} /> View GitHub
               </a>
-              <button
+              <Button
+                variant="glass"
+                size="lg"
                 onClick={onBack}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 text-white py-4 hover:bg-white/10 transition-all"
+                icon={<ArrowLeft size={18} />}
+                className="w-full"
               >
-                <ExternalLink size={18} /> Back to Portfolio
-              </button>
+                Back to Portfolio
+              </Button>
             </div>
           </motion.div>
         </div>

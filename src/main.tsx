@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { MotionConfig } from 'framer-motion';
+import 'glisse/styles.css';
 import App from './App.tsx';
 import './index.css';
 

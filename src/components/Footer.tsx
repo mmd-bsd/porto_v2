@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Github, Linkedin, Mail, ArrowUp, Phone, MessageSquare, Check } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Button, Toolbar } from 'glisse';
+import { Github, Linkedin, Mail, ArrowUp, Phone, MessageSquare, Check, DownloadCloud } from 'lucide-react';
 import { site } from '../config/site';
 
 const Footer = () => {
@@ -8,6 +9,15 @@ const Footer = () => {
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const downloadCv = () => {
+    const link = document.createElement('a');
+    link.href = site.cvPath;
+    link.download = '';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   };
 
   const copyEmail = async () => {
@@ -38,36 +48,28 @@ const Footer = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
+            <div className="text-brand-purple-light font-mono text-xs tracking-widest uppercase mb-2">05 / CONTACT</div>
             <h2 className="text-4xl font-bold text-white mb-8 tracking-tight">Stay Connected</h2>
 
             <div className="space-y-6">
-            <button type="button" onClick={copyEmail} className="flex w-full items-center gap-4 group cursor-pointer text-left" aria-label={emailCopied ? 'Email copied' : 'Copy email address'}>
-              <div className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center group-hover:bg-brand-purple group-hover:border-brand-purple transition-all duration-300">
-                {emailCopied
-                  ? <Check size={20} className="text-emerald-400 group-hover:text-white transition-colors" />
-                  : <Mail size={20} className="group-hover:text-white transition-colors" />}
+            <span className="sr-only" role="status" aria-live="polite">
+              {emailCopied ? 'Email copied to clipboard' : ''}
+            </span>
+            <div className="space-y-2">
+              <div className="text-[10px] font-mono tracking-widest uppercase text-accent">
+                EMAIL
               </div>
-              <div>
-                <div className="text-[10px] font-mono tracking-widest uppercase text-accent">
-                  EMAIL
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium text-white font-sans">{site.email}</span>
-                  <AnimatePresence>
-                    {emailCopied && (
-                      <motion.span
-                        initial={{ opacity: 0, x: -6 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -6 }}
-                        className="whitespace-nowrap rounded-md bg-brand-purple px-2 py-0.5 text-[10px] font-semibold text-white"
-                      >
-                        Copied!
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </div>
-            </button>
+              <Button
+                variant="glass"
+                size="lg"
+                onClick={copyEmail}
+                icon={emailCopied ? <Check className="text-emerald-400" /> : <Mail />}
+                aria-label={emailCopied ? 'Email copied' : `Copy email: ${site.email}`}
+                className="w-full"
+              >
+                {emailCopied ? 'Copied to clipboard' : site.email}
+              </Button>
+            </div>
             <a href={site.phoneHref} className="flex items-center gap-4 group cursor-pointer">
               <div className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center group-hover:bg-brand-purple group-hover:border-brand-purple transition-all duration-300">
                 <Phone size={20} className="group-hover:text-white transition-colors" />
@@ -125,22 +127,23 @@ const Footer = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <a href={site.github} aria-label="GitHub Profile" target="_blank" rel="noopener noreferrer" className="text-brand-silver/50 hover:text-white transition-colors"><Github size={18} /></a>
-            <a href={site.linkedin} aria-label="LinkedIn Profile" target="_blank" rel="noopener noreferrer" className="text-brand-silver/50 hover:text-white transition-colors"><Linkedin size={18} /></a>
-            <a href={site.cvPath} download className="rounded-full border border-white/10 px-4 py-2 text-[10px] uppercase tracking-[0.3em] text-brand-silver/60 hover:text-white hover:border-brand-purple transition-all">
-              Download CV
-            </a>
+          <div className="flex flex-wrap items-center gap-3">
+            <Toolbar
+              aria-label="Footer actions"
+              items={[[
+                { label: 'GitHub', icon: <Github />, href: site.github, target: '_blank' },
+                { label: 'LinkedIn', icon: <Linkedin />, href: site.linkedin, target: '_blank' },
+                { label: 'Download CV', icon: <DownloadCloud />, onSelect: downloadCv },
+              ]]}
+            />
+            <Button
+              variant="glass"
+              size="sm"
+              onClick={scrollToTop}
+              aria-label="Scroll to top"
+              icon={<ArrowUp />}
+            />
           </div>
-
-          <motion.button
-            whileHover={{ y: -5 }}
-            onClick={scrollToTop}
-            className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-brand-silver/50 hover:text-white hover:border-white transition-all"
-            aria-label="Scroll to top"
-          >
-            <ArrowUp size={18} />
-          </motion.button>
         </div>
       </div>
     </footer>

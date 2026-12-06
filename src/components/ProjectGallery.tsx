@@ -1,5 +1,6 @@
 import { useMemo, useState, type FC, type MouseEvent } from 'react';
 import { motion } from 'framer-motion';
+import { SegmentedControl } from 'glisse';
 import { ExternalLink, Github } from 'lucide-react';
 import { ProjectData, projects } from '../data/projects';
 
@@ -21,9 +22,9 @@ const ProjectCard: FC<{
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ delay: index * 0.08, duration: 0.5 }}
-      className="group relative glass-card overflow-hidden border-white/10 hover:border-brand-purple-light shadow-lg shadow-black/20 transition-all"
+      className="group relative glass-card overflow-hidden border-white/10 hover:-translate-y-1 hover:border-brand-purple-light shadow-lg shadow-black/20 hover:shadow-brand-purple/10 transition-all"
     >
-      <div className="project-card-frame aspect-video overflow-hidden rounded-[1.75rem] border-b border-white/10 bg-brand-slate/10">
+      <div className="project-card-frame relative aspect-video overflow-hidden rounded-[1.75rem] border-b border-white/10 bg-brand-slate/10">
         <img
           src={project.image}
           alt={project.title}
@@ -32,6 +33,9 @@ const ProjectCard: FC<{
           className="project-cover group-hover:scale-105"
           referrerPolicy="no-referrer"
         />
+        <span className="absolute left-4 top-4 z-10 rounded-full border border-white/15 bg-black/40 px-2.5 py-1 font-mono text-[10px] tracking-[0.2em] text-white force-white backdrop-blur-md">
+          {String(index + 1).padStart(2, '0')}
+        </span>
         <div className="absolute inset-0 bg-gradient-to-t from-brand-black/90 via-transparent to-transparent" />
       </div>
 
@@ -74,7 +78,7 @@ const ProjectCard: FC<{
             href={`/projects/${project.slug}`}
             onClick={handleOpen}
             aria-label={`View ${project.title}`}
-            className="inline-flex items-center justify-center rounded-full border border-brand-purple-light bg-brand-purple/90 px-4 py-2 text-sm text-white force-white transition-all hover:bg-brand-purple-light"
+            className="btn-glass btn-glass-sm"
           >
             View Details
             <ExternalLink size={16} />
@@ -98,7 +102,7 @@ const ProjectGallery = ({ onProjectSelect }: { onProjectSelect: (id: number, slu
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between mb-10">
           <div>
-            <div className="text-brand-purple-light font-mono text-xs tracking-widest uppercase mb-2">Featured Work</div>
+            <div className="text-brand-purple-light font-mono text-xs tracking-widest uppercase mb-2">02 / FEATURED WORK</div>
             <h2 className="text-4xl md:text-5xl font-bold text-white tracking-tight">Engineering Portfolio</h2>
           </div>
           <p className="max-w-xl text-sm text-brand-silver/60 leading-relaxed">
@@ -106,20 +110,36 @@ const ProjectGallery = ({ onProjectSelect }: { onProjectSelect: (id: number, slu
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-3 mb-12">
-          {filterOptions.map((item) => (
-            <button
-              key={item}
-              onClick={() => setFilter(item)}
-              className={`rounded-full px-4 py-2 text-xs uppercase tracking-widest transition-all ${
-                filter === item
-                  ? 'bg-brand-purple text-white shadow-lg shadow-brand-purple/20'
-                  : 'bg-white/5 text-brand-silver/70 hover:bg-white/10'
-              }`}
-            >
-              {item}
-            </button>
-          ))}
+        <div className="mb-12 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="hidden sm:block">
+            <SegmentedControl
+              aria-label="Filter projects"
+              size="sm"
+              items={filterOptions.map((value) => ({ value, label: value }))}
+              value={filter}
+              onValueChange={setFilter}
+            />
+          </div>
+
+          <div className="flex flex-wrap gap-2 sm:hidden">
+            {filterOptions.map((item) => (
+              <button
+                key={item}
+                onClick={() => setFilter(item)}
+                className={`rounded-full px-4 py-2 text-xs uppercase tracking-widest transition-all ${
+                  filter === item
+                    ? 'bg-brand-purple text-white shadow-lg shadow-brand-purple/20'
+                    : 'bg-white/5 text-brand-silver/70 hover:bg-white/10'
+                }`}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+
+          <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-brand-silver/40">
+            {visibleProjects.length} {visibleProjects.length === 1 ? 'Project' : 'Projects'}
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

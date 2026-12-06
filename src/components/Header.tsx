@@ -1,6 +1,17 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Github, Linkedin, Mail, Menu, X, Moon, Sun, Check } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Button, Glass, Sheet, Toolbar } from 'glisse';
+import {
+  Check,
+  ChevronRight,
+  DownloadCloud,
+  Github,
+  Linkedin,
+  Mail,
+  Menu,
+  Moon,
+  Sun,
+} from 'lucide-react';
 import profileImg from '../assets/profile.webp';
 import { site } from '../config/site';
 
@@ -35,6 +46,16 @@ const Header = ({ onThemeToggle, isProject }: { onThemeToggle: () => void; isPro
     setEmailCopied(true);
     window.setTimeout(() => setEmailCopied(false), 2000);
   };
+
+  const downloadCv = () => {
+    const link = document.createElement('a');
+    link.href = site.cvPath;
+    link.download = '';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
   const holdActiveOverride = () => {
     overrideRef.current = true;
     clearTimeout(settleRef.current);
@@ -42,6 +63,26 @@ const Header = ({ onThemeToggle, isProject }: { onThemeToggle: () => void; isPro
       overrideRef.current = false;
     }, 900);
   };
+
+  const handleNavClick = (id: string) => {
+    setActiveSection(id);
+    holdActiveOverride();
+  };
+
+  const handleMobileNavClick = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
+    setActiveSection(id);
+    holdActiveOverride();
+    setMenuOpen(false);
+
+    // On the home page, close the sheet first, then smooth-scroll ourselves.
+    // On project pages, let the browser follow /#id back home.
+    if (isProject) return;
+    event.preventDefault();
+    window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  };
+
   const handleHomeClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (window.location.pathname === '/') {
       event.preventDefault();
@@ -87,121 +128,139 @@ const Header = ({ onThemeToggle, isProject }: { onThemeToggle: () => void; isPro
     };
   }, [isProject]);
 
+  const renderActions = () => (
+    <Toolbar
+      aria-label="Header actions"
+      items={[
+        [
+          { label: 'GitHub', icon: <Github />, href: site.github, target: '_blank' },
+          { label: 'LinkedIn', icon: <Linkedin />, href: site.linkedin, target: '_blank' },
+          {
+            label: emailCopied ? 'Email copied' : 'Copy email',
+            icon: emailCopied ? <Check className="text-emerald-400" /> : <Mail />,
+            onSelect: copyEmail,
+          },
+          {
+            label: 'Toggle color theme',
+            icon: (
+              <>
+                <Sun className="theme-icon theme-icon-sun" aria-hidden="true" />
+                <Moon className="theme-icon theme-icon-moon" aria-hidden="true" />
+              </>
+            ),
+            onSelect: onThemeToggle,
+          },
+          {
+            label: 'Download CV',
+            icon: <DownloadCloud />,
+            onSelect: downloadCv,
+          },
+        ],
+      ]}
+    />
+  );
+
   return (
     <motion.header
       initial={false}
       animate={{ y: 0, opacity: 1 }}
-      className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-brand-black/90 backdrop-blur-xl px-6 py-4 shadow-[0_10px_30px_rgba(0,0,0,0.18)]"
+      className="fixed top-0 left-0 right-0 z-50 px-3 pt-3 sm:px-4 sm:pt-4"
     >
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-        <a href="/" onClick={handleHomeClick} className="flex items-center gap-3" aria-label="Mohammad Baghersad — home">
-          <div className="w-11 h-11 rounded-2xl overflow-hidden border border-brand-purple-light/30 glow-purple flex items-center justify-center bg-brand-purple">
-            <img
-              src={profileImg}
-              alt={site.name}
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <div className="hidden sm:block -mt-1">
-            <p className="text-sm font-semibold tracking-wider text-white">{site.name.toUpperCase()}</p>
-            <p className="text-[10px] text-brand-silver/50 font-mono uppercase tracking-[0.2em]">{site.title}</p>
-          </div>
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+        <a href="/" onClick={handleHomeClick} className="shrink-0" aria-label="Mohammad Baghersad — home">
+          <Glass className="flex items-center gap-3 px-2 py-1.5 pr-4" style={{ borderRadius: 999 }}>
+            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-brand-purple-light/30 bg-brand-purple glow-purple">
+              <img src={profileImg} alt={site.name} className="h-full w-full object-cover" />
+            </div>
+            <div className="hidden -mt-0.5 text-left sm:block">
+              <p className="text-[11px] font-semibold tracking-[0.18em] text-white">{site.name.toUpperCase()}</p>
+              <p className="text-[9px] font-mono uppercase tracking-[0.18em] text-brand-silver/50">{site.title}</p>
+            </div>
+          </Glass>
         </a>
 
-        <nav className="hidden md:flex items-center gap-6 text-xs font-semibold tracking-widest text-brand-silver/60" aria-label="Main navigation">
-          {navItems.map((item) => (
-            <a
-              key={item.label}
-              href={`/#${item.id}`}
-              onClick={() => {
-                setActiveSection(item.id);
-                holdActiveOverride();
-              }}
-              className={`transition-colors ${
-                activeSection === item.id
-                  ? 'text-white underline underline-offset-4 decoration-brand-purple-light'
-                  : 'hover:text-white'
-              }`}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-3">
-          <a href={site.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub Profile" className="rounded-full p-2 text-brand-silver/70 hover:text-white transition-colors">
-            <Github size={18} />
-          </a>
-          <a href={site.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn Profile" className="rounded-full p-2 text-brand-silver/70 hover:text-white transition-colors">
-            <Linkedin size={18} />
-          </a>
-          <div className="relative">
-            <button
-              type="button"
-              onClick={copyEmail}
-              className="rounded-full p-2 text-brand-silver/70 hover:text-white transition-colors"
-              title={emailCopied ? 'Copied!' : `Copy email: ${site.email}`}
-              aria-label={emailCopied ? 'Email copied' : 'Copy email address'}
-            >
-              {emailCopied ? <Check size={18} className="text-emerald-400" /> : <Mail size={18} />}
-            </button>
-            <AnimatePresence>
-              {emailCopied && (
-                <motion.span
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  className="pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-brand-purple px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg"
+        <Glass className="hidden p-1 lg:block" style={{ borderRadius: 999 }}>
+          <nav
+            className="flex items-center gap-1 text-[11px] font-semibold tracking-[0.18em] text-brand-silver/60"
+            aria-label="Main navigation"
+          >
+            {navItems.map((item) => {
+              const active = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`/#${item.id}`}
+                  onClick={() => handleNavClick(item.id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative isolate rounded-full px-3.5 py-1.5 transition-colors ${
+                    active ? 'text-white' : 'hover:text-white'
+                  }`}
                 >
-                  Copied!
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </div>
-          <button
-            onClick={onThemeToggle}
-            className="inline-flex items-center justify-center rounded-full border border-white/10 p-2 text-brand-silver/70 hover:text-white transition-colors"
-            aria-label="Toggle color theme"
-            title="Toggle color theme"
-          >
-            <Sun size={18} className="theme-icon theme-icon-sun" aria-hidden="true" />
-            <Moon size={18} className="theme-icon theme-icon-moon" aria-hidden="true" />
-          </button>
-          <button
-            onClick={() => setMenuOpen((prev) => !prev)}
-            className="inline-flex items-center justify-center rounded-xl border border-white/10 p-2 text-brand-silver/70 hover:text-white md:hidden"
-            aria-label="Toggle navigation"
+                  {active && (
+                    <motion.span
+                      layoutId="nav-active-pill"
+                      className="absolute inset-0 -z-10 rounded-full border border-brand-purple-light/20 bg-brand-purple/25"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
+                </a>
+              );
+            })}
+          </nav>
+        </Glass>
+
+        <div className="hidden items-center gap-2 lg:flex">
+          {renderActions()}
+        </div>
+
+        <div className="lg:hidden">
+          <Button
+            variant="glass"
+            size="lg"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open navigation"
             aria-expanded={menuOpen}
-          >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
+            icon={<Menu />}
+          />
         </div>
       </div>
 
-      {menuOpen && (
-        <div className="mt-4 rounded-3xl border border-white/10 bg-brand-black/95 p-5 shadow-2xl shadow-black/40 md:hidden">
-          <nav className="flex flex-col gap-3 text-sm font-semibold tracking-widest text-brand-silver/70" aria-label="Mobile navigation">
-            {navItems.map((item) => (
+      <span className="sr-only" role="status" aria-live="polite">
+        {emailCopied ? 'Email copied to clipboard' : ''}
+      </span>
+
+      <Sheet
+        open={menuOpen}
+        onOpenChange={setMenuOpen}
+        title="Navigation"
+        closeButton
+        fullWidth
+      >
+        <nav className="flex flex-col gap-2.5 pb-2" aria-label="Mobile navigation">
+          {navItems.map((item) => {
+            const active = activeSection === item.id;
+            return (
               <a
-                key={item.label}
+                key={item.id}
                 href={`/#${item.id}`}
-                onClick={() => {
-                  setMenuOpen(false);
-                  setActiveSection(item.id);
-                  holdActiveOverride();
-                }}
-                className={`block rounded-2xl px-4 py-3 transition-colors ${
-                  activeSection === item.id
-                    ? 'bg-brand-purple/10 text-white'
-                    : 'hover:bg-white/5 hover:text-white'
+                onClick={(event) => handleMobileNavClick(event, item.id)}
+                aria-current={active ? 'page' : undefined}
+                className={`flex items-center justify-between rounded-2xl border px-5 py-4 text-sm font-semibold tracking-[0.2em] transition-colors ${
+                  active
+                    ? 'border-brand-purple-light/30 bg-brand-purple/15 text-white'
+                    : 'border-white/10 bg-white/5 text-brand-silver/70 hover:text-white'
                 }`}
               >
-                {item.label}
+                <span>{item.label}</span>
+                <ChevronRight size={16} aria-hidden="true" />
               </a>
-            ))}
-          </nav>
-        </div>
-      )}
+            );
+          })}
+        </nav>
+
+        <div className="mt-5 flex justify-center">{renderActions()}</div>
+      </Sheet>
     </motion.header>
   );
 };

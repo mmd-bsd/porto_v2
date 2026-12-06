@@ -1,22 +1,16 @@
 ---
-description: Always ask for user approval before git commit and git push
+description: Auto-commit and auto-push completed, verified work
 alwaysApply: true
 ---
 
-# Git Commit & Push Approval
+# Git Commit & Push
 
-**CRITICAL: Never commit or push without explicit user approval.**
+The owner has authorized automatic commit and push for completed, verified work (2026-12-06). After the relevant checks pass, commit and push without asking per action.
 
 ## Rules
 
-1. **Before `git commit`**: Always ask the user for confirmation. Show what will be committed (summary of changes) and ask "Shall I commit these changes?"
-
-2. **Before `git push`**: Always ask the user for confirmation. Show the branch and ask "Shall I push to remote?"
-
-3. **Never skip these steps** — even if the user previously said "commit" or "push" in a general sense. Each commit and push requires a fresh approval at that moment.
-
-## Example workflow
-
-1. After making changes, say: "Here are the changes: [summary]. Would you like me to commit them?"
-2. After commit, say: "Committed. Would you like me to push to remote?"
-3. Only proceed with commit/push after the user explicitly says yes.
+1. Only commit after verification passes (`npm run lint` + `npm run build` for this project).
+2. Stage the relevant changed files; never include secrets or build output.
+3. Commit with a clear message, then push the current work.
+4. Never force-push, rewrite history, or commit unverified/broken work.
+5. If a push fails (auth/network), report it; do not retry destructively.

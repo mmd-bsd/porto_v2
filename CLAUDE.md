@@ -18,9 +18,9 @@ npm run clean      # rm -rf dist
 
 There is **no test framework** in this project. "Lint" means `tsc --noEmit` — always run it before considering work done.
 
-## Git workflow — REQUIRES APPROVAL (project rule)
+## Git workflow — auto commit & push (project rule)
 
-A Cursor rule (`.cursor/rules/git-approval.mdc`, `alwaysApply: true`) mandates: **never `git commit` or `git push` without explicit per-action user approval.** Before each, summarize the changes (or the target branch) and ask for confirmation. A general earlier "commit/push" instruction does not carry over — ask again at the moment of each action.
+On 2026-12-06 the owner authorized automatic `git commit` and `git push` for completed work: once the relevant verification passes (`npm run lint` + `npm run build`), summarize the changes, commit, and push without asking per action. The older per-action approval rule is retired. Never force-push, rewrite history, commit secrets, or commit unverified/broken work; if a push fails (auth/network), report it instead of retrying destructively.
 
 ## Architecture
 
@@ -53,13 +53,22 @@ There is no `react-router`. `src/App.tsx` holds all top-level state:
 
 - Dark is default; **light mode is achieved purely by overriding these CSS variables under `html[data-theme='light']`** (no Tailwind `dark:` variants are used).
 - Because light mode flips the background light, `index.css` contains many targeted overrides for utility classes like `.text-white`, `.bg-white/5`, `.bg-white/10`, `.border-white/10`. **If you add a new component that uses `text-white`/`bg-white/*` and must stay light in light mode, you may need to add an override there.** Use the `.force-white` class to opt out and keep text white in both themes.
-- Reusable component classes live in `@layer components` (`glass-card`, `project-card-frame`, `project-cover`, `btn-primary`, `glow-purple`, `text-accent`, `text-muted`). Prefer these for consistency.
+- Reusable component classes live in `@layer components` (`glass-card`, `project-card-frame`, `project-cover`, `btn-primary`, `btn-glass`, `glow-purple`, `text-accent`, `text-muted`). Prefer these for consistency.
+
+### Glisse (Apple Liquid Glass)
+- **`glisse`** is the UI component library for glass controls. It is used in `Header`, `Hero`, `ProjectGallery`, `ProjectDetail` and `Footer`. Project cards and Skills bento stay custom CSS; do not convert all cards to `Glass`.
+- `src/main.tsx` imports **`glisse/styles.css` before `./index.css`** so the prerendered first paint is styled and site CSS wins ties. Glisse also auto-injects a duplicate `<style>` at runtime; that is expected.
+- Brand tokens are bridged in `index.css` as unlayered `--lg-fill`, `--lg-on`, `--lg-foreground`, `--lg-rim-shine` under `:root`/`html[data-theme='dark']` and `html[data-theme='light']`. `section#about` pins its own `--lg-*` and `--color-brand-*` values because it is permanently `data-theme="dark"` over the photo (otherwise Glisse's nested dark defaults reset the accent to blue).
+- **Do not hang Tailwind display/background/height utilities on Glisse controls** — Glisse's unlayered CSS beats layered Tailwind utilities. Hide/show them with a wrapper div; style them with `size`, `variant`, `tint` and `--lg-*`.
+- Follow the library rules: don't wrap Glisse controls in `Glass`; use `onValueChange`/`onCheckedChange`/`onOpenChange` (there is no `onChange`); icon-only controls need `aria-label`; overlays are top-layer, so never add `z-index`; don't override control heights.
+- Glisse follows `<html data-theme>` automatically. Do not render theme-dependent markup (e.g. pass `theme` into `Header`): the pre-paint theme script can differ from the server render and cause hydration mismatches. Keep the CSS-toggled Sun/Moon icons.
+- The official agent skill is installed at `.claude/skills/glisse` (gitignored) and recorded in `skills-lock.json`. Reinstall with `npx skills add 0kzh/glisse --skill glisse -a claude-code --copy -y`.
 
 ### Performance patterns (deliberate — preserve them)
 - **Eager rendering for SSR:** all sections, including `ProjectDetail`, are eager imports in `App.tsx` so hydration matches the prerendered HTML. Avoid `React.lazy` for anything that can appear on an initially loaded route; the old lazy-everything pattern caused hydration to discard server HTML.
 - **Build-time prerender:** `npm run build` runs the client build, then `vite build --ssr src/entry-server.tsx --outDir dist-ssr`, then `scripts/prerender.mjs`. It injects the rendered home into `dist/index.html` and writes one flat file per project (`dist/projects/<slug>.html`) with its own title, description, canonical and `CreativeWork` JSON-LD, then deletes `dist-ssr/`. `wrangler.jsonc` uses `html_handling: "drop-trailing-slash"`, so `/projects/<slug>` serves the flat file and `/projects/<slug>/` redirects to it. `src/main.tsx` uses `hydrateRoot` when `#root` has children and `createRoot` in dev. Keep `src/entry-server.tsx` free of `node:*` imports — Cloudflare's Workers build auto-adds `@cloudflare/vite-plugin`, which externalizes Node built-ins and breaks the SSR build.
-- **No WebGL / no heavy 3D libraries.** The hero background is a single static, optimized image — `src/assets/hero-robot.jpg` (a dark, moody humanoid-robot photo, ~98 kB, full-bleed `object-cover` in `Hero.tsx`) with brand-black gradient overlays for text contrast. It replaced an earlier pure-CSS depth/parallax scene (`src/components/ui/hero-3d-scene.tsx`, now **removed**), which itself replaced a Spline/WebGL setup that shipped a 4.4 MB JS chunk and ran two GPU contexts (which broke the site on weak devices). Static = fast, GPU-free, works on every device. Image source: Pexels (free for commercial use, no attribution required).
-- `vite.config.ts` splits `framer-motion` into its own manual chunk.
+- **WebGL is limited to Glisse's hero-only refraction.** The hero background is a single static, optimized image — `src/assets/hero-robot.jpg` (a dark, moody humanoid-robot photo, ~98 kB, full-bleed `object-cover` in `Hero.tsx`) with brand-black gradient overlays for text contrast. It replaced an earlier pure-CSS depth/parallax scene (`src/components/ui/hero-3d-scene.tsx`, now **removed**), which itself replaced a Spline/WebGL setup that shipped a 4.4 MB JS chunk and ran two GPU contexts (which broke the site on weak devices). Static = fast and works on every device. The only WebGL2 use now is Glisse's rim refraction over that photo: `<html data-glisse-refraction="off">` disables it globally, `data-glisse-refraction="on"` on `section#about` enables it there, and only the hero image carries `data-glisse-backdrop`. The hero Glass pill is hidden below `md`, so phones get no WebGL. Do not add other WebGL/3D libraries or mark more backdrops without revisiting this.
+- `vite.config.ts` splits `framer-motion` and `glisse` into their own manual chunks.
 
 ### Conventions & helpers
 - Path alias **`@/` → `src/`** (configured in both `tsconfig.json` and `vite.config.ts`). Both `@/...` and relative imports appear in the codebase.

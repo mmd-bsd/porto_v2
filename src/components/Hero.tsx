@@ -1,5 +1,6 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { Linkedin, ChevronRight, DownloadCloud } from 'lucide-react';
+import { Button, Glass } from 'glisse';
+import { ChevronRight, DownloadCloud, Linkedin } from 'lucide-react';
 import profileImg from '../assets/profile.webp';
 import heroRobot from '../assets/hero-robot.jpg';
 import { site } from '../config/site';
@@ -20,13 +21,21 @@ const Hero = () => {
   const engineerOpacity = useTransform(scrollY, [0, 300], [0.2, 0]);
   const engineerX = useTransform(scrollY, [0, 300], [0, -60]);
 
+  const scrollToProjects = () => {
+    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <section
       id="about"
+      data-theme="dark"
+      data-glisse-refraction="on"
       className="relative min-h-screen flex items-center px-6 md:px-12 pt-14 pb-16 overflow-hidden bg-brand-black"
     >
-      {/* Robotic background image (static, optimized ~98 kB) */}
+      {/* Robotic background image (static, optimized ~98 kB).
+          Marked so the one Glass pill above it can bend the photo. */}
       <img
+        data-glisse-backdrop=""
         src={heroRobot}
         alt=""
         aria-hidden="true"
@@ -54,6 +63,9 @@ const Hero = () => {
           {/* --- Name + Photo row --- */}
           <div className="flex flex-col lg:flex-row justify-between items-center lg:items-end gap-10 mb-10 w-full pointer-events-none">
             <div className="flex flex-col items-center lg:items-start text-center lg:text-left pointer-events-none">
+              <div className="mb-4 font-mono text-[10px] uppercase tracking-[0.35em] text-brand-purple-light">
+                01 / PROFILE
+              </div>
               <h1 className="text-[2.7rem] md:text-[4rem] lg:text-[5.4rem] font-bold tracking-tighter text-white leading-[0.9]">
                 MOHAMMAD
                 <br />
@@ -62,8 +74,28 @@ const Hero = () => {
                 </span>
               </h1>
 
-              <div className="mt-6 px-4 py-2 bg-white/5 border border-white/10 text-[10px] sm:text-xs font-mono tracking-[0.2em] text-white uppercase rounded-full backdrop-blur-sm">
-                Robotics & Embedded Systems Engineer
+              <Glass
+                className="mt-6 hidden items-center gap-3 rounded-full px-4 py-2 md:inline-flex"
+                style={{ borderRadius: 999 }}
+              >
+                <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.8)]" />
+                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white force-white">
+                  Robotics &amp; Embedded Systems Engineer
+                </span>
+                <span className="h-3 w-px bg-white/20" aria-hidden="true" />
+                <span className="text-[10px] uppercase tracking-[0.16em] text-brand-silver/70">
+                  PhD Candidate · University of Tehran
+                </span>
+              </Glass>
+
+              <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-center md:hidden">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.8)]" />
+                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white force-white">
+                  Robotics &amp; Embedded Systems Engineer
+                </span>
+                <span className="hidden text-[10px] uppercase tracking-[0.16em] text-brand-silver/70 sm:inline">
+                  · PhD Candidate, University of Tehran
+                </span>
               </div>
             </div>
 
@@ -108,23 +140,25 @@ const Hero = () => {
             automation projects.
           </p>
 
-          {/* --- CTA Buttons --- */}
-          <div className="flex flex-col sm:flex-row gap-4 items-center justify-center lg:justify-start pointer-events-auto">
-            <motion.a
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              href={site.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary"
+          {/* --- CTA Buttons ---
+              Refraction is turned off here so the hero has exactly one Glass lens. */}
+          <div
+            data-glisse-refraction="off"
+            className="flex flex-col sm:flex-row gap-4 items-center justify-center lg:justify-start pointer-events-auto"
+          >
+            <Button
+              variant="filled"
+              size="lg"
+              onClick={scrollToProjects}
+              icon={<ChevronRight />}
             >
-              <Linkedin size={18} /> Connect on LinkedIn
-            </motion.a>
+              View Projects
+            </Button>
             <motion.a
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               href={site.cvPath}
-              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-6 py-3 text-sm text-white transition-all hover:bg-white/10"
+              className="btn-glass"
               download
             >
               <DownloadCloud size={18} /> Download CV
@@ -132,11 +166,12 @@ const Hero = () => {
             <motion.a
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              href="#projects"
-              className="inline-flex items-center gap-2 rounded-full border border-brand-purple-light bg-brand-purple/90 px-6 py-3 text-sm text-white force-white transition-all hover:bg-brand-purple-light"
+              href={site.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-glass"
             >
-              View Projects
-              <ChevronRight size={18} />
+              <Linkedin size={18} /> Connect on LinkedIn
             </motion.a>
           </div>
 

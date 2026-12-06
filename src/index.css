@@ -13,6 +13,34 @@
   --color-brand-silver: #e2e8f0;
 }
 
+/* Glisse (Liquid Glass) theme bridge.
+   Keep these unlayered so they beat Glisse's zero-specificity :where() defaults.
+   --lg-fill is the accent colour; --lg-rim-shine is a 0–1 number. */
+:root,
+html[data-theme='dark'] {
+  --lg-fill: #7c3aed;
+  --lg-on: #8b5cf6;
+  --lg-foreground: #e2e8f0;
+  --lg-rim-shine: 0.32;
+}
+
+html[data-theme='light'] {
+  --lg-fill: #6d28d9;
+  --lg-on: #7c3aed;
+  --lg-foreground: #0f172a;
+  --lg-rim-shine: 0.5;
+}
+
+/* The hero pins data-theme="dark" so its glass stays dark over the photo in
+   both site themes. That re-applies Glisse's dark defaults on the section, so
+   pin the brand tokens there too (unlayered to beat Glisse's :where rules). */
+section#about {
+  --lg-fill: #7c3aed;
+  --lg-on: #8b5cf6;
+  --lg-foreground: #e2e8f0;
+  --lg-rim-shine: 0.32;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -41,6 +69,26 @@
     --color-brand-purple-deep: #4c1d95;
   }
 
+  /* The hero stays a dark photographic composition in both themes. Pinning the
+     brand variables on the section keeps its overlays, text and gradients
+     correct while the rest of the page is in light mode. */
+  section#about {
+    --color-brand-black: #0a0a0a;
+    --color-brand-slate: #1a1a1a;
+    --color-brand-silver: #e2e8f0;
+    --color-brand-purple-light: #c4b5fd;
+    --color-brand-purple-deep: #4b0082;
+  }
+
+  /* Section anchors land below the floating glass header. */
+  #about,
+  #projects,
+  #skills,
+  #education,
+  #contact {
+    scroll-margin-top: 6rem;
+  }
+
   body {
     @apply bg-brand-black text-brand-silver font-sans selection:bg-brand-purple-light/30;
   }
@@ -63,33 +111,18 @@
     background-size: cover;
   }
 
-  html[data-theme='light'] section#about::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image:
-      radial-gradient(circle at 18% 18%, rgba(124,58,237,0.12), transparent 18%),
-      radial-gradient(circle at 82% 12%, rgba(59,130,246,0.08), transparent 16%),
-      linear-gradient(135deg, rgba(15,23,42,0.04) 0%, transparent 45%),
-      linear-gradient(90deg, rgba(15,23,42,0.03) 0%, transparent 40%),
-      repeating-linear-gradient(0deg, rgba(15,23,42,0.02), rgba(15,23,42,0.02) 1px, transparent 1px, transparent 24px),
-      repeating-linear-gradient(90deg, rgba(15,23,42,0.02), rgba(15,23,42,0.02) 1px, transparent 1px, transparent 24px);
-    opacity: 0.95;
-    pointer-events: none;
-    z-index: 0;
+  /* The global light-mode white-alpha overrides use fixed dark rgba; undo them
+     inside the dark photographic hero so its glass chips stay light-on-dark. */
+  html[data-theme='light'] section#about .bg-white\/5 {
+    background-color: rgba(255, 255, 255, 0.05) !important;
   }
 
-  html[data-theme='light'] section#about::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(circle at 35% 80%, rgba(59,130,246,0.04), transparent 16%), radial-gradient(circle at 70% 65%, rgba(168,85,247,0.06), transparent 14%);
-    pointer-events: none;
-    z-index: 0;
+  html[data-theme='light'] section#about .bg-white\/10 {
+    background-color: rgba(255, 255, 255, 0.1) !important;
   }
 
-  html[data-theme='light'] .hero-name-gradient {
-    background-image: linear-gradient(to right, var(--color-brand-purple-light), var(--color-brand-silver)) !important;
+  html[data-theme='light'] section#about .border-white\/10 {
+    border-color: rgba(255, 255, 255, 0.1) !important;
   }
 
   html[data-theme='light'] .bg-white\/5 {
@@ -160,6 +193,33 @@
 
   .btn-primary {
     @apply px-8 py-3 bg-brand-purple hover:bg-brand-purple-light text-white rounded-full transition-all duration-300 flex items-center gap-2 border border-brand-purple-light/50 font-medium;
+  }
+
+  /* Navigation links that must stay anchors but should read as Glisse glass. */
+  .btn-glass {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-colors duration-200;
+    height: 40px;
+    color: var(--lg-foreground);
+    background-color: var(--lg-glass);
+    border: 1px solid color-mix(in srgb, var(--lg-foreground) 16%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+  }
+
+  .btn-glass:hover {
+    background-color: color-mix(in srgb, var(--lg-glass) 72%, var(--lg-fill) 28%);
+  }
+
+  .btn-glass:focus-visible {
+    outline: 2px solid var(--color-brand-purple-light);
+    outline-offset: 2px;
+  }
+
+  .btn-glass-sm {
+    height: 32px;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    font-size: 0.75rem;
   }
 
   .project-cover {
