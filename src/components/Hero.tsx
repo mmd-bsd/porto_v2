@@ -2,7 +2,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { Button, Glass } from 'glisse';
 import { ChevronRight, DownloadCloud, Linkedin } from 'lucide-react';
 import profileImg from '../assets/profile.webp';
-import heroRobot from '../assets/hero-robot.jpg';
+import heroRobot from '../assets/hero-robot.webp';
 import { site } from '../config/site';
 
 const skillsList = [
@@ -98,7 +98,7 @@ const Hero = () => {
 
             {/* --- Profile photo --- */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
+              initial={{ scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5, type: 'spring', stiffness: 200, damping: 20 }}
               className="shrink-0 pointer-events-auto"

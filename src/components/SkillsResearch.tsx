@@ -16,8 +16,8 @@ const SkillCategory = ({
   className?: string;
 }) => (
   <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    whileInView={{ opacity: 1, y: 0 }}
+    initial={{ y: 20 }}
+    whileInView={{ y: 0 }}
     viewport={{ once: true }}
     transition={{ duration: 0.5 }}
     className={`group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-brand-slate/40 p-7 backdrop-blur-sm transition-all duration-500 hover:-translate-y-1 hover:border-brand-purple-light/40 hover:bg-brand-slate/60 ${featured ? 'lg:p-9' : ''} ${className}`}
@@ -81,8 +81,8 @@ const EducationStage: FC<{ item: EducationEntry; index: number; isLast: boolean 
   const Icon = item.icon;
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ y: 24 }}
+      whileInView={{ y: 0 }}
       viewport={{ once: true }}
       transition={{ delay: 0.15 * index, duration: 0.5 }}
       className="relative flex flex-col items-center text-center"
@@ -128,8 +128,8 @@ const SkillsResearch = () => {
         {/* Technical Core — header + asymmetric bento (featured = his core domains) */}
         <div className="mb-20">
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ y: 16 }}
+            whileInView={{ y: 0 }}
             viewport={{ once: true }}
             className="mb-10 max-w-2xl lg:mb-14"
           >

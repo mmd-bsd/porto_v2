@@ -44,8 +44,8 @@ const Footer = () => {
       <div className="max-w-7xl mx-auto">
         <div className="mb-20 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ y: 30 }}
+            whileInView={{ y: 0 }}
             viewport={{ once: true }}
           >
             <h2 className="text-4xl font-bold text-white mb-8 tracking-tight">Stay Connected</h2>
@@ -117,8 +117,8 @@ const Footer = () => {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            whileInView={{ opacity: 1, scale: 1 }}
+            initial={{ scale: 0.96 }}
+            whileInView={{ scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7, delay: 0.15 }}
             className="relative flex items-center justify-center"

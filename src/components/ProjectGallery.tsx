@@ -18,8 +18,8 @@ const ProjectCard: FC<{
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ y: 30 }}
+      whileInView={{ y: 0 }}
       viewport={{ once: true }}
       transition={{ delay: index * 0.08, duration: 0.5 }}
       className="group relative flex flex-col glass-card overflow-hidden border-white/10 hover:-translate-y-1 hover:border-brand-purple-light shadow-lg shadow-black/20 hover:shadow-brand-purple/10 transition-all"

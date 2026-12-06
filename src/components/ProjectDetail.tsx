@@ -17,8 +17,8 @@ const ProjectDetail = ({ project, onBack }: ProjectDetailProps) => {
     <section className="min-h-screen bg-brand-black text-brand-silver px-6 md:px-12 py-28">
       <div className="max-w-6xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ y: 30 }}
+          animate={{ y: 0 }}
           transition={{ duration: 0.6 }}
           className="mb-10"
         >
@@ -47,8 +47,8 @@ const ProjectDetail = ({ project, onBack }: ProjectDetailProps) => {
 
         <div className="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-10">
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
+            initial={{ x: -20 }}
+            animate={{ x: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
             className="space-y-6"
           >
@@ -74,8 +74,8 @@ const ProjectDetail = ({ project, onBack }: ProjectDetailProps) => {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
+            initial={{ x: 20 }}
+            animate={{ x: 0 }}
             transition={{ duration: 0.6, delay: 0.15 }}
             className="space-y-8"
           >
