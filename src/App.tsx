@@ -27,10 +27,8 @@ export default function App() {
   const [activeProjectId, setActiveProjectId] = useState<number | null>(null);
   const [savedScroll, setSavedScroll] = useState<number | null>(null);
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    if (typeof window === 'undefined') return 'dark';
-    const stored = window.localStorage.getItem('theme');
-    if (stored === 'light' || stored === 'dark') return stored;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    if (typeof document === 'undefined') return 'dark';
+    return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
   });
 
   useEffect(() => {
@@ -87,7 +85,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-brand-black text-brand-silver selection:bg-brand-purple/40">
-      <Header theme={theme} onThemeToggle={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))} />
+      <Header onThemeToggle={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))} />
       <main>
         {!selectedProject && (
           <Suspense fallback={<HeroFallback />}>

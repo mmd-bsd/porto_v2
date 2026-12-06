@@ -14,7 +14,7 @@ const navItems = [
 
 const sectionId = (href: string) => href.slice(1);
 
-const Header = ({ theme, onThemeToggle }: { theme: 'dark' | 'light'; onThemeToggle: () => void }) => {
+const Header = ({ onThemeToggle }: { onThemeToggle: () => void }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('about');
   const [emailCopied, setEmailCopied] = useState(false);
@@ -152,10 +152,11 @@ const Header = ({ theme, onThemeToggle }: { theme: 'dark' | 'light'; onThemeTogg
           <button
             onClick={onThemeToggle}
             className="inline-flex items-center justify-center rounded-full border border-white/10 p-2 text-brand-silver/70 hover:text-white transition-colors"
-            aria-label="Toggle theme"
-            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label="Toggle color theme"
+            title="Toggle color theme"
           >
-            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            <Sun size={18} className="theme-icon theme-icon-sun" aria-hidden="true" />
+            <Moon size={18} className="theme-icon theme-icon-moon" aria-hidden="true" />
           </button>
           <button
             onClick={() => setMenuOpen((prev) => !prev)}

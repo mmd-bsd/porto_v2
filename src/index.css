@@ -120,6 +120,22 @@
     box-shadow: 0 20px 20px rgba(15,23,42,0.12) !important;
   }
 
+  .theme-icon-sun {
+    display: block;
+  }
+
+  .theme-icon-moon {
+    display: none;
+  }
+
+  html[data-theme='light'] .theme-icon-sun {
+    display: none;
+  }
+
+  html[data-theme='light'] .theme-icon-moon {
+    display: block;
+  }
+
   * {
     scrollbar-color: rgba(255,255,255,0.2) transparent;
   }
