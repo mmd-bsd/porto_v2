@@ -1,0 +1,14 @@
+{
+  // Explicit config stops `wrangler deploy` from auto-configuring the project
+  // with @cloudflare/vite-plugin. That plugin externalizes Node built-ins and
+  // breaks the SSR prerender build step.
+  "name": "porto-v2",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

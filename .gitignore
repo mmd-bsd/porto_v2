@@ -13,3 +13,6 @@ coverage/
 
 # SSR prerender build output
 dist-ssr/
+
+# Wrangler local state
+.wrangler/
