@@ -10,6 +10,10 @@
   "assets": {
     "directory": "./dist",
     "html_handling": "drop-trailing-slash",
-    "not_found_handling": "single-page-application"
+    // Do NOT fall back to index.html for unknown paths: a missing hashed
+    // asset (e.g. from a stale edge-cached HTML after a deploy) would
+    // otherwise be served this HTML with a 200, and the browser would try to
+    // execute it as JavaScript. All real routes are prerendered files.
+    "not_found_handling": "none"
   }
 }
