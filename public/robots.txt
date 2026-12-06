@@ -1,3 +1,5 @@
+# Cloudflare prepends its managed content-signal and AI-crawler rules in production.
+# Googlebot and Bingbot are allowed by the rules below.
 User-agent: *
 Allow: /
 
