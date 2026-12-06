@@ -101,10 +101,11 @@ const Hero = () => {
 
           {/* --- Bio --- */}
           <p className="text-lg md:text-xl text-brand-silver/80 max-w-3xl font-light leading-relaxed mb-10">
-            Mechatronics engineer and researcher specializing in robotics, control systems,
-            embedded design, and computer vision. I develop high-reliability prototypes using
-            STM32, Raspberry Pi, MATLAB, Python, and SolidWorks for advanced automation
-            projects.
+            Mohammad Baghersad is a mechatronics engineer and PhD candidate in Mechatronics
+            Engineering at the University of Tehran, specializing in robotics, control systems,
+            embedded design, and computer vision. Their work focuses on high-reliability
+            prototypes using STM32, Raspberry Pi, MATLAB, Python, and SolidWorks for advanced
+            automation projects.
           </p>
 
           {/* --- CTA Buttons --- */}
