@@ -3,22 +3,27 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import ProjectGallery from './components/ProjectGallery';
+import ProjectDetail from './components/ProjectDetail';
 import SkillsResearch from './components/SkillsResearch';
 import Footer from './components/Footer';
 import { projects } from './data/projects';
+import { site } from './config/site';
 
-const ProjectDetail = lazy(() => import('./components/ProjectDetail'));
+const projectFromPath = (pathname: string) => {
+  const match = pathname.match(/^\/projects\/([^/]+)\/?$/);
+  if (!match) return null;
+  return projects.find((project) => project.slug === match[1]) ?? null;
+};
 
-const SectionFallback = () => (
-  <div className="min-h-[12rem] animate-pulse bg-brand-black" aria-hidden="true" />
-);
-
-export default function App() {
-  const [activeProjectId, setActiveProjectId] = useState<number | null>(null);
+export default function App({ initialPath }: { initialPath?: string }) {
+  const [activeProjectId, setActiveProjectId] = useState<number | null>(() => {
+    const pathname = initialPath ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
+    return projectFromPath(pathname)?.id ?? null;
+  });
   const [savedScroll, setSavedScroll] = useState<number | null>(null);
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     if (typeof document === 'undefined') return 'dark';
@@ -47,10 +52,14 @@ export default function App() {
       if (hash.startsWith('#project-')) {
         const slug = hash.slice('#project-'.length);
         const matched = projects.find((project) => project.slug === slug);
-        setActiveProjectId(matched ? matched.id : null);
-        return;
+        if (matched) {
+          window.history.replaceState(null, '', `/projects/${matched.slug}`);
+          setActiveProjectId(matched.id);
+          return;
+        }
       }
-      setActiveProjectId(null);
+
+      setActiveProjectId(projectFromPath(window.location.pathname)?.id ?? null);
     };
 
     syncProjectFromUrl();
@@ -62,14 +71,51 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const title = selectedProject ? `${selectedProject.title} — Mohammad Baghersad` : site.seoTitle;
+    const description = selectedProject ? selectedProject.shortDescription : site.seoDescription;
+
+    document.title = title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description);
+
+    const scriptId = 'project-jsonld';
+    document.getElementById(scriptId)?.remove();
+
+    if (!selectedProject) return;
+
+    const script = document.createElement('script');
+    script.id = scriptId;
+    script.type = 'application/ld+json';
+    script.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'CreativeWork',
+      name: selectedProject.title,
+      description: selectedProject.description,
+      url: `${window.location.origin}/projects/${selectedProject.slug}`,
+      image: `${window.location.origin}${selectedProject.image}`,
+      keywords: selectedProject.tags.join(', '),
+      author: {
+        '@type': 'Person',
+        name: 'Mohammad Baghersad',
+        url: `${window.location.origin}/`,
+      },
+      isPartOf: { '@id': `${window.location.origin}/#website` },
+    });
+    document.head.appendChild(script);
+
+    return () => {
+      script.remove();
+    };
+  }, [selectedProject]);
+
   const openProject = (projectId: number, slug: string) => {
     setSavedScroll(window.scrollY);
-    window.history.pushState(null, '', `#project-${slug}`);
+    window.history.pushState(null, '', `/projects/${slug}`);
     setActiveProjectId(projectId);
   };
 
   const closeProject = () => {
-    window.history.pushState(null, '', '#projects');
+    window.history.pushState(null, '', '/');
     setActiveProjectId(null);
     if (savedScroll !== null) {
       window.scrollTo({ top: savedScroll, behavior: 'smooth' });
@@ -79,13 +125,14 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-brand-black text-brand-silver selection:bg-brand-purple/40">
-      <Header onThemeToggle={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))} />
+      <Header
+        isProject={Boolean(selectedProject)}
+        onThemeToggle={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+      />
       <main>
         {!selectedProject && <Hero />}
         {selectedProject ? (
-          <Suspense fallback={<SectionFallback />}>
-            <ProjectDetail project={selectedProject} onBack={closeProject} />
-          </Suspense>
+          <ProjectDetail project={selectedProject} onBack={closeProject} />
         ) : (
           <ProjectGallery onProjectSelect={openProject} />
         )}

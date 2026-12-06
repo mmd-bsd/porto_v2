@@ -1,4 +1,4 @@
-import { useMemo, useState, type FC } from 'react';
+import { useMemo, useState, type FC, type MouseEvent } from 'react';
 import { motion } from 'framer-motion';
 import { ExternalLink, Github } from 'lucide-react';
 import { ProjectData, projects } from '../data/projects';
@@ -10,6 +10,11 @@ const ProjectCard: FC<{
   index: number;
   onSelect: (id: number, slug: string) => void;
 }> = ({ project, index, onSelect }) => {
+  const handleOpen = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    onSelect(project.id, project.slug);
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
@@ -40,7 +45,9 @@ const ProjectCard: FC<{
           </span>
         </div>
         <h3 className="text-2xl font-bold text-white mb-4 transition-colors group-hover:text-brand-purple-light">
-          {project.title}
+          <a href={`/projects/${project.slug}`} onClick={handleOpen} className="hover:text-brand-purple-light">
+            {project.title}
+          </a>
         </h3>
         <p className="text-sm text-brand-silver/70 mb-6 leading-relaxed min-h-[3.5rem]">
           {project.shortDescription}
@@ -63,13 +70,15 @@ const ProjectCard: FC<{
           >
             <Github size={16} /> GitHub
           </a>
-          <button
-            onClick={() => onSelect(project.id, project.slug)}
+          <a
+            href={`/projects/${project.slug}`}
+            onClick={handleOpen}
+            aria-label={`View ${project.title}`}
             className="inline-flex items-center justify-center rounded-full border border-brand-purple-light bg-brand-purple/90 px-4 py-2 text-sm text-white force-white transition-all hover:bg-brand-purple-light"
           >
             View Details
             <ExternalLink size={16} />
-          </button>
+          </a>
         </div>
       </div>
     </motion.div>

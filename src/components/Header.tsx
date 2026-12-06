@@ -1,22 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Github, Linkedin, Mail, Menu, X, Moon, Sun, Check } from 'lucide-react';
 import profileImg from '../assets/profile.webp';
 import { site } from '../config/site';
 
 const navItems = [
-  { label: 'ABOUT', href: '#about' },
-  { label: 'PROJECTS', href: '#projects' },
-  { label: 'SKILLS', href: '#skills' },
-  { label: 'EDUCATION', href: '#education' },
-  { label: 'CONTACT', href: '#contact' }
+  { label: 'ABOUT', id: 'about' },
+  { label: 'PROJECTS', id: 'projects' },
+  { label: 'SKILLS', id: 'skills' },
+  { label: 'EDUCATION', id: 'education' },
+  { label: 'CONTACT', id: 'contact' }
 ] as const;
 
-const sectionId = (href: string) => href.slice(1);
-
-const Header = ({ onThemeToggle }: { onThemeToggle: () => void }) => {
+const Header = ({ onThemeToggle, isProject }: { onThemeToggle: () => void; isProject?: boolean }) => {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('about');
+  const [activeSection, setActiveSection] = useState(isProject ? '' : 'about');
   const [emailCopied, setEmailCopied] = useState(false);
   const overrideRef = useRef(false);
   const settleRef = useRef(0);
@@ -44,8 +42,19 @@ const Header = ({ onThemeToggle }: { onThemeToggle: () => void }) => {
       overrideRef.current = false;
     }, 900);
   };
+  const handleHomeClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (window.location.pathname === '/') {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   useEffect(() => {
+    if (isProject) {
+      setActiveSection('');
+      return;
+    }
+
     const updateActiveSection = () => {
       if (overrideRef.current) return;
 
@@ -54,7 +63,7 @@ const Header = ({ onThemeToggle }: { onThemeToggle: () => void }) => {
       let closestDistance = Infinity;
 
       navItems.forEach((item) => {
-        const section = document.querySelector(item.href);
+        const section = document.getElementById(item.id);
         if (!section) return;
 
         const sectionTop = section.getBoundingClientRect().top + window.scrollY;
@@ -62,7 +71,7 @@ const Header = ({ onThemeToggle }: { onThemeToggle: () => void }) => {
           const distance = scrollPos - sectionTop;
           if (distance < closestDistance) {
             closestDistance = distance;
-            current = sectionId(item.href);
+            current = item.id;
           }
         }
       });
@@ -76,7 +85,7 @@ const Header = ({ onThemeToggle }: { onThemeToggle: () => void }) => {
       window.removeEventListener('scroll', updateActiveSection);
       clearTimeout(settleRef.current);
     };
-  }, []);
+  }, [isProject]);
 
   return (
     <motion.header
@@ -85,7 +94,7 @@ const Header = ({ onThemeToggle }: { onThemeToggle: () => void }) => {
       className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-brand-black/90 backdrop-blur-xl px-6 py-4 shadow-[0_10px_30px_rgba(0,0,0,0.18)]"
     >
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+        <a href="/" onClick={handleHomeClick} className="flex items-center gap-3" aria-label="Mohammad Baghersad — home">
           <div className="w-11 h-11 rounded-2xl overflow-hidden border border-brand-purple-light/30 glow-purple flex items-center justify-center bg-brand-purple">
             <img
               src={profileImg}
@@ -97,19 +106,19 @@ const Header = ({ onThemeToggle }: { onThemeToggle: () => void }) => {
             <p className="text-sm font-semibold tracking-wider text-white">{site.name.toUpperCase()}</p>
             <p className="text-[10px] text-brand-silver/50 font-mono uppercase tracking-[0.2em]">{site.title}</p>
           </div>
-        </div>
+        </a>
 
         <nav className="hidden md:flex items-center gap-6 text-xs font-semibold tracking-widest text-brand-silver/60" aria-label="Main navigation">
           {navItems.map((item) => (
             <a
               key={item.label}
-              href={item.href}
+              href={`/#${item.id}`}
               onClick={() => {
-                setActiveSection(sectionId(item.href));
+                setActiveSection(item.id);
                 holdActiveOverride();
               }}
               className={`transition-colors ${
-                activeSection === sectionId(item.href)
+                activeSection === item.id
                   ? 'text-white underline underline-offset-4 decoration-brand-purple-light'
                   : 'hover:text-white'
               }`}
@@ -175,14 +184,14 @@ const Header = ({ onThemeToggle }: { onThemeToggle: () => void }) => {
             {navItems.map((item) => (
               <a
                 key={item.label}
-                href={item.href}
+                href={`/#${item.id}`}
                 onClick={() => {
                   setMenuOpen(false);
-                  setActiveSection(sectionId(item.href));
+                  setActiveSection(item.id);
                   holdActiveOverride();
                 }}
                 className={`block rounded-2xl px-4 py-3 transition-colors ${
-                  activeSection === sectionId(item.href)
+                  activeSection === item.id
                     ? 'bg-brand-purple/10 text-white'
                     : 'hover:bg-white/5 hover:text-white'
                 }`}

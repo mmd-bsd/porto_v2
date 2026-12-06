@@ -10,7 +10,7 @@ A single-page personal portfolio for **Mohammad Baghersad** (robotics / embedded
 
 ```bash
 npm run dev        # Vite dev server on http://localhost:3000 (bound to 0.0.0.0)
-npm run build      # Client build → SSR prerender → inject into dist/index.html
+npm run build      # Client build → SSR prerender → home + per-project HTML in dist/
 npm run preview    # Preview the production build
 npm run lint       # Type-check only: tsc --noEmit  (there is NO ESLint/Prettier setup)
 npm run clean      # rm -rf dist
@@ -28,7 +28,7 @@ A Cursor rule (`.cursor/rules/git-approval.mdc`, `alwaysApply: true`) mandates: 
 There is no `react-router`. `src/App.tsx` holds all top-level state:
 
 - **Theme** (`'dark' | 'light'`): an inline script in `index.html` applies the stored / preferred theme to `document.documentElement.dataset.theme` before paint; `App` reads that value and persists changes. Toggled in `Header`. This drives the CSS variable theming below.
-- **Project detail view** is hash-based: `#project-{slug}` opens `ProjectDetail`; `#projects` (or no hash) shows the gallery. `App` listens to `hashchange`/`popstate` and renders `ProjectDetail` **instead of** `ProjectGallery`/`Hero`/`Skills`/`Footer` when a project is selected. Opening a project saves `scrollY` (`savedScroll`) and scrolls to top; closing restores it. When adding a section, remember it is conditionally unmounted while a project detail is open.
+- **Project detail view** is path-based: `/projects/{slug}` opens `ProjectDetail`; `/` shows the gallery. `App` parses `window.location.pathname` (or the `initialPath` prop during SSR), listens to `popstate`/`hashchange`, and renders `ProjectDetail` **instead of** `ProjectGallery`/`Hero`/`Skills`/`Footer` when a project is selected. Legacy `#project-{slug}` links are rewritten to the path URL. Opening a project saves `scrollY` (`savedScroll`) and scrolls to top; closing restores it. When adding a section, remember it is conditionally unmounted while a project detail is open.
 
 ### Section → component → anchor map (drives `Header` scroll-spy)
 `Header` (src/components/Header.tsx) animates an active nav underline by measuring scroll position against these anchors — keep these IDs stable:
@@ -56,8 +56,8 @@ There is no `react-router`. `src/App.tsx` holds all top-level state:
 - Reusable component classes live in `@layer components` (`glass-card`, `project-card-frame`, `project-cover`, `btn-primary`, `glow-purple`, `text-accent`, `text-muted`). Prefer these for consistency.
 
 ### Performance patterns (deliberate — preserve them)
-- **Code-splitting vs SSR:** the home sections (`Hero`, `ProjectGallery`, `SkillsResearch`, `Footer`) are eager imports in `App.tsx` so hydration matches the prerendered HTML; only `ProjectDetail` is `React.lazy` + `Suspense`. Add eager imports for anything in the initial page; keep `React.lazy` for views that never appear in the server tree.
-- **Build-time prerender:** `npm run build` runs the client build, then `vite build --ssr src/entry-server.tsx --outDir dist-ssr`, then `scripts/prerender.mjs` injects the rendered HTML into `dist/index.html` and deletes `dist-ssr/`. `src/main.tsx` uses `hydrateRoot` when `#root` has children and `createRoot` in dev. Keep `src/entry-server.tsx` free of `node:*` imports — Cloudflare's Workers build auto-adds `@cloudflare/vite-plugin`, which externalizes Node built-ins and breaks the SSR build.
+- **Eager rendering for SSR:** all sections, including `ProjectDetail`, are eager imports in `App.tsx` so hydration matches the prerendered HTML. Avoid `React.lazy` for anything that can appear on an initially loaded route; the old lazy-everything pattern caused hydration to discard server HTML.
+- **Build-time prerender:** `npm run build` runs the client build, then `vite build --ssr src/entry-server.tsx --outDir dist-ssr`, then `scripts/prerender.mjs`. It injects the rendered home into `dist/index.html` and writes one flat file per project (`dist/projects/<slug>.html`) with its own title, description, canonical and `CreativeWork` JSON-LD, then deletes `dist-ssr/`. `wrangler.jsonc` uses `html_handling: "drop-trailing-slash"`, so `/projects/<slug>` serves the flat file and `/projects/<slug>/` redirects to it. `src/main.tsx` uses `hydrateRoot` when `#root` has children and `createRoot` in dev. Keep `src/entry-server.tsx` free of `node:*` imports — Cloudflare's Workers build auto-adds `@cloudflare/vite-plugin`, which externalizes Node built-ins and breaks the SSR build.
 - **No WebGL / no heavy 3D libraries.** The hero background is a single static, optimized image — `src/assets/hero-robot.jpg` (a dark, moody humanoid-robot photo, ~98 kB, full-bleed `object-cover` in `Hero.tsx`) with brand-black gradient overlays for text contrast. It replaced an earlier pure-CSS depth/parallax scene (`src/components/ui/hero-3d-scene.tsx`, now **removed**), which itself replaced a Spline/WebGL setup that shipped a 4.4 MB JS chunk and ran two GPU contexts (which broke the site on weak devices). Static = fast, GPU-free, works on every device. Image source: Pexels (free for commercial use, no attribution required).
 - `vite.config.ts` splits `framer-motion` into its own manual chunk.
 

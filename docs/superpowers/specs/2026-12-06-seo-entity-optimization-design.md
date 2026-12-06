@@ -40,8 +40,6 @@ Search intent to target:
 ## Non-goals
 
 - Full Persian-language page or RTL redesign (user chose metadata-only Persian targeting).
-- Real path-based project routes (`/projects/:slug`). This requires Cloudflare SPA fallback
-  configuration outside the current repo setup and is deferred.
 - Buying backlinks or content marketing.
 
 ## Approaches considered
@@ -248,13 +246,14 @@ Off-page entity checklist (user actions):
 | Cloudflare Workers build externalizes Node built-ins | SSR entry uses `renderToString`; no `node:*` imports in `src/entry-server.tsx` |
 | SSR asset URLs differ from client hashes | Compare built HTML with `dist/assets`; enable `build.manifest` and map if needed |
 | Theme state mismatch | Inline pre-paint script + CSS-driven icons; theme no longer affects markup |
-| Bundle growth from eager sections | Sections are small; framer-motion stays in its own chunk; `ProjectDetail` stays lazy |
+| Bundle growth from eager sections | Sections are small; framer-motion stays in its own chunk; all views are eager for hydration correctness |
 | Cloudflare managed robots cannot be edited in-repo | Document the dashboard step; do not claim repo-level control |
 | Persian metadata-only is weaker than visible text | Title/description/`alternateName` still match; revisit visible Persian if no movement after 6–8 weeks |
 
 ## Out of scope / future work
 
-- Real project URLs with SPA fallback (`not_found_handling: single-page-application`) and
-  per-project canonical/OG metadata.
+- **Implemented 2026-12-06:** real project URLs at `/projects/<slug>` with per-project
+  title, description, canonical, `CreativeWork` JSON-LD, flat `.html` files, sitemap
+  entries, crawlable gallery links, and legacy `#project-<slug>` redirects.
 - 1200×630 OG image.
 - Full Persian page with `hreflang`.

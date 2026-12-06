@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Github, ExternalLink } from 'lucide-react';
 import { ProjectData } from '../data/projects';
@@ -12,43 +11,6 @@ const ProjectDetail = ({ project, onBack }: ProjectDetailProps) => {
   const detailImages = project.images.length ? project.images : [project.image];
   const gridImages = detailImages.slice(0, Math.min(2, detailImages.length));
   const mainImage = detailImages.length > 2 ? detailImages[2] : detailImages[detailImages.length - 1];
-
-  useEffect(() => {
-    const previousTitle = document.title;
-    const descriptionEl = document.querySelector('meta[name="description"]');
-    const previousDescription = descriptionEl?.getAttribute('content') ?? '';
-
-    document.title = `${project.title} — Mohammad Baghersad`;
-    descriptionEl?.setAttribute('content', project.shortDescription);
-
-    const scriptId = 'project-jsonld';
-    document.getElementById(scriptId)?.remove();
-
-    const script = document.createElement('script');
-    script.id = scriptId;
-    script.type = 'application/ld+json';
-    script.textContent = JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'CreativeWork',
-      name: project.title,
-      description: project.description,
-      url: `${window.location.origin}/#project-${project.slug}`,
-      image: `${window.location.origin}${project.image}`,
-      keywords: project.tags.join(', '),
-      author: {
-        '@type': 'Person',
-        name: 'Mohammad Baghersad',
-        url: window.location.origin,
-      },
-    });
-    document.head.appendChild(script);
-
-    return () => {
-      document.title = previousTitle;
-      descriptionEl?.setAttribute('content', previousDescription);
-      script.remove();
-    };
-  }, [project]);
 
   return (
     <section className="min-h-screen bg-brand-black text-brand-silver px-6 md:px-12 py-28">
