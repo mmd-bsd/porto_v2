@@ -45,7 +45,7 @@ const Hero = () => {
 
       {/* Content */}
       <motion.div
-        initial={{ opacity: 0 }}
+        initial={false}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5 }}
         className="relative z-10 max-w-7xl mx-auto w-full flex pt-24 pb-16 pointer-events-none"
